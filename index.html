@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0c10">
+<title>Aevon ($AEVON) 部署 · BSC</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --card: #12151c;
+    --card-2: #171b24;
+    --line: #242a36;
+    --text: #eef1f6;
+    --muted: #939db0;
+    --gold: #d9b45b;
+    --gold-2: #f0d28a;
+    --ok: #4cc38a;
+    --bad: #f0706a;
+    --warn: #e0b34a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(217,180,91,.13), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 18px 64px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .mark {
+    width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, #1d2230, #11141b);
+    border: 1px solid rgba(217,180,91,.45);
+    color: var(--gold-2); font-weight: 700; font-size: 26px; letter-spacing: .5px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  h1 { font-size: 28px; margin: 0; letter-spacing: .3px; font-weight: 700; }
+  h1 .sym { color: var(--gold); font-weight: 600; font-size: 22px; margin-left: 6px; }
+  .sub { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
+
+  .steps { display: flex; justify-content: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .steps span { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; background: rgba(255,255,255,.02); }
+  .steps b { color: var(--gold); font-weight: 600; margin-right: 4px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .num { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; color: #141414; background: var(--gold); font-weight: 700; }
+
+  dl { margin: 0; display: grid; grid-template-columns: 150px 1fr; }
+  dt, dd { margin: 0; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  dt { color: var(--muted); }
+  dd { color: var(--text); }
+  dl > :nth-last-child(-n+2) { border-bottom: 0; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; font-size: 13.5px; }
+  .pill { display: inline-block; font-size: 13px; padding: 1px 10px; border-radius: 999px; border: 1px solid rgba(217,180,91,.5); color: var(--gold-2); background: rgba(217,180,91,.08); font-weight: 600; }
+  .note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
+  button { font: inherit; font-size: 16px; padding: 12px 22px; border-radius: 12px; border: 0; cursor: pointer; font-weight: 600; transition: filter .15s, transform .05s; }
+  button:active { transform: translateY(1px); }
+  button.primary { background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: #1a1406; min-width: 180px; }
+  button.secondary { background: var(--card-2); color: var(--text); border: 1px solid #323a4b; }
+  button:hover:not(:disabled) { filter: brightness(1.06); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  .status { margin-top: 12px; font-size: 14.5px; white-space: pre-wrap; word-break: break-all; color: var(--muted); }
+  .status.ok { color: var(--ok); }
+  .status.bad { color: var(--bad); }
+  .status.warn { color: var(--warn); }
+  .status:empty { display: none; }
+
+  .tips { margin: 0 0 14px; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .tips li { margin: 2px 0; }
+
+  .result { margin-top: 14px; border: 1px solid rgba(76,195,138,.35); background: rgba(76,195,138,.06); border-radius: 12px; padding: 14px 16px; }
+  .result table { width: 100%; border-collapse: collapse; }
+  .result td { padding: 6px 0; vertical-align: top; font-size: 14.5px; }
+  .result td:first-child { color: var(--muted); width: 90px; }
+  a { color: #7fb4ff; }
+
+  details { margin-top: 6px; color: var(--muted); font-size: 13px; }
+  summary { cursor: pointer; }
+  footer { text-align: center; color: #6f7889; font-size: 12.5px; margin-top: 22px; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 520px) {
+    main { padding-top: 28px; }
+    dl { grid-template-columns: 1fr; }
+    dt { border-bottom: 0; padding-bottom: 0; font-size: 13.5px; }
+    dd { padding-top: 2px; }
+    button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark" aria-hidden="true">A</div>
+    <h1>Aevon<span class="sym">$AEVON</span></h1>
+    <p class="sub">BSC 主网部署 · 由你自己的钱包签名，本页面不会索要私钥或助记词</p>
+    <div class="steps"><span><b>1</b>核对参数</span><span><b>2</b>连接钱包</span><span><b>3</b>签名部署</span></div>
+  </header>
+
+  <section class="card">
+    <h2><span class="num">1</span>部署参数</h2>
+    <dl>
+      <dt>名称 / 符号</dt><dd>Aevon / AEVON</dd>
+      <dt>链</dt><dd>BNB Smart Chain（BSC 主网，chainId 56）</dd>
+      <dt>总量</dt><dd>1,000,000,000（10 亿），部署后全部进入部署钱包</dd>
+      <dt>买入 / 卖出税</dt><dd>3% / 3%</dd>
+      <dt>营销</dt><dd>1.5%，换成 USDT 后发送到营销钱包</dd>
+      <dt>营销钱包</dt><dd class="mono" id="pMarketing">0xD5aF846E477bE378d158f89E4716b5d1f08F65Dd</dd>
+      <dt>回购销毁</dt><dd>0.5%</dd>
+      <dt>持币分红</dt><dd>1%，以 USDT 发放</dd>
+      <dt>交易状态</dt><dd><span class="pill">部署后保持关闭</span>　之后由你决定何时开启</dd>
+      <dt>流动性</dt><dd>本次部署不添加流动性</dd>
+    </dl>
+    <p class="note">部署时会在 PancakeSwap 创建 AEVON/WBNB 交易对，但不会放入任何资金，交易仍然关闭。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>连接钱包</h2>
+    <div class="row">
+      <button id="btnConnect" class="secondary" type="button">连接钱包</button>
+      <button id="btnSwitch" class="secondary" type="button" hidden>切换到 BSC 主网</button>
+    </div>
+    <p class="note" style="margin-top:8px">支持 MetaMask、OKX Wallet、TokenPocket。</p>
+    <div class="status" id="walletStatus">尚未连接钱包。</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>部署</h2>
+    <ul class="tips">
+      <li>部署钱包里需要少量 BNB 支付手续费。</li>
+      <li>点击后请在钱包弹窗中确认部署。</li>
+      <li>只需部署一次，重复部署会生成另一个合约。</li>
+    </ul>
+    <div class="row">
+      <button id="btnDeploy" class="primary" type="button" disabled>部署 Aevon</button>
+    </div>
+    <div class="status" id="deployStatus"></div>
+    <div class="result" id="result" hidden>
+      <table>
+        <tr><td>合约地址</td><td class="mono" id="rAddr"></td></tr>
+        <tr><td>部署交易</td><td class="mono" id="rTx"></td></tr>
+        <tr><td>BscScan</td><td id="rLink"></td></tr>
+      </table>
+      <p class="note" style="color:var(--gold-2)">交易仍然关闭。请到 BscScan 核对名称、总量和参数。</p>
+    </div>
+  </section>
+
+  <details>
+    <summary>合约代码校验</summary>
+    <div class="status" id="integrity">正在校验…</div>
+  </details>
+
+  <footer>Aevon · BNB Smart Chain</footer>
+</main>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="contract-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
